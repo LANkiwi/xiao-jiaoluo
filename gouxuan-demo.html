@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>班级每日勾选表 · 样品演示</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f4f7f5;color:#1c2b24;padding:16px;max-width:640px;margin:0 auto}
+  header{background:linear-gradient(135deg,#1f7a5c,#35a37e);color:#fff;border-radius:16px;padding:20px;margin-bottom:14px}
+  header h1{font-size:22px;margin-bottom:6px}
+  header p{font-size:13px;opacity:.9;line-height:1.6}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .bar button{flex:1;min-width:100px;padding:11px;border:none;border-radius:10px;background:#fff;color:#1f7a5c;font-size:14px;font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.08);cursor:pointer}
+  .bar button:active{transform:scale(.98)}
+  .progress{background:#fff;border-radius:12px;padding:14px 16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.06);font-size:15px}
+  .track{height:10px;background:#e3ece7;border-radius:5px;margin-top:8px;overflow:hidden}
+  .fill{height:100%;background:#35a37e;width:0;transition:width .3s}
+  .dorm{background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+  .dorm h2{font-size:16px;margin-bottom:10px;color:#1f7a5c}
+  .person{display:flex;align-items:center;gap:12px;padding:11px 6px;border-top:1px solid #eef3f0;cursor:pointer;font-size:16px}
+  .person:first-of-type{border-top:none}
+  .box{width:26px;height:26px;border:2px solid #b9cdc2;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;flex:none}
+  .person.done .box{background:#35a37e;border-color:#35a37e}
+  .person.done .name{color:#8aa79a;text-decoration:line-through}
+  .bed{margin-left:auto;font-size:12px;color:#8aa79a;background:#eef5f1;padding:3px 9px;border-radius:20px}
+  footer{text-align:center;color:#7d968a;font-size:13px;line-height:1.8;padding:10px 0 24px}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(80px);background:#1c2b24;color:#fff;padding:11px 20px;border-radius:24px;font-size:14px;transition:transform .3s;opacity:0}
+  .toast.show{transform:translateX(-50%);opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <h1>✅ 班级每日勾选表</h1>
+  <p>样品演示（名单为演示数据）· 点名字就能勾，每天中午12:00自动清零开始新一轮，勾选进度存在自己手机里，关掉页面也不会丢。</p>
+</header>
+<div class="progress">
+  <span id="summary">已勾 0 / 0</span>
+  <div class="track"><div class="fill" id="fill"></div></div>
+</div>
+<div class="bar">
+  <button id="copyBtn">📋 复制未勾名单</button>
+  <button id="allBtn">✔️ 一键全勾</button>
+  <button id="clearBtn">↺ 清空重来</button>
+</div>
+<main id="list"></main>
+<footer>
+  按你的班级名单定制：宿舍、床号、姓名都换成你们班的<br>
+  一班一个链接，手机打开就能用 · 29元/班，包改一次名单
+</footer>
+<div class="toast" id="toast"></div>
+<script>
+// 演示名单：正式版换成买家班级的真实名单
+const DATA = [
+  { dorm: "301宿舍", people: ["张同学","李同学","王同学","刘同学"] },
+  { dorm: "302宿舍", people: ["陈同学","杨同学","周同学","吴同学"] },
+  { dorm: "303宿舍", people: ["郑同学","孙同学","胡同学","朱同学"] },
+];
+const KEY = "gouxuan-demo-v1";
+function roundId(){ // 以每天中午12:00为一轮
+  const now = new Date(); const d = new Date(now);
+  if (now.getHours() < 12) d.setDate(d.getDate()-1);
+  return d.toISOString().slice(0,10);
+}
+let state = {};
+try { const s = JSON.parse(localStorage.getItem(KEY)||"{}"); if (s.round === roundId()) state = s.checked||{}; } catch(e){}
+function save(){ localStorage.setItem(KEY, JSON.stringify({round: roundId(), checked: state})); }
+const list = document.getElementById("list");
+function render(){
+  list.innerHTML = ""; let total=0, done=0;
+  DATA.forEach(g=>{
+    const sec=document.createElement("section"); sec.className="dorm";
+    sec.innerHTML = "<h2>🏠 "+g.dorm+"</h2>";
+    g.people.forEach((name,i)=>{
+      total++; const id=g.dorm+"-"+name; const on=!!state[id]; if(on)done++;
+      const row=document.createElement("div"); row.className="person"+(on?" done":"");
+      row.innerHTML='<span class="box">'+(on?"✓":"")+'</span><span class="name">'+name+'</span><span class="bed">'+(i+1)+'号床</span>';
+      row.onclick=()=>{ state[id]=!state[id]; save(); render(); };
+      sec.appendChild(row);
+    });
+    list.appendChild(sec);
+  });
+  document.getElementById("summary").textContent = "已勾 "+done+" / "+total+(done===total?"，全齐啦 🎉":"，还差 "+(total-done)+" 人");
+  document.getElementById("fill").style.width = (total?done/total*100:0)+"%";
+}
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),1800); }
+document.getElementById("copyBtn").onclick=async()=>{
+  const miss=[]; DATA.forEach(g=>g.people.forEach(n=>{ if(!state[g.dorm+"-"+n]) miss.push(g.dorm+" "+n); }));
+  const text = miss.length ? "还没勾的同学：\n"+miss.join("\n") : "全班都勾完啦 🎉";
+  try{ await navigator.clipboard.writeText(text); toast("未勾名单已复制，去微信粘贴吧"); }
+  catch(e){ toast(text); }
+};
+document.getElementById("allBtn").onclick=()=>{ DATA.forEach(g=>g.people.forEach(n=>state[g.dorm+"-"+n]=true)); save(); render(); };
+document.getElementById("clearBtn").onclick=()=>{ state={}; save(); render(); toast("已清空"); };
+render();
+</script>
+</body>
+</html>
