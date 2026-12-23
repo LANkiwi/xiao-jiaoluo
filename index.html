@@ -126,6 +126,67 @@
       text-decoration: none;
     }
     .item a:hover { text-decoration: underline; }
+    .games {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .game {
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--card);
+    }
+    .game h3 { margin: 0 0 8px; font-size: 18px; }
+    .game p { margin: 0 0 14px; color: var(--muted); line-height: 1.65; }
+    .game .score { margin: 12px 0 0; color: var(--text); font-weight: 700; }
+    .play-area {
+      position: relative;
+      height: 180px;
+      margin-bottom: 14px;
+      overflow: hidden;
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      background: var(--green-soft);
+      touch-action: manipulation;
+    }
+    .star {
+      position: absolute;
+      width: 52px;
+      height: 52px;
+      padding: 0;
+      border-radius: 50%;
+      background: var(--lamp);
+      color: #5c3d05;
+      font-size: 28px;
+      line-height: 1;
+      box-shadow: 0 8px 20px rgba(242, 184, 75, .45);
+    }
+    body.night .star { color: #5c3d05; }
+    .guess-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .guess-row input {
+      min-width: 0;
+      flex: 1;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--text);
+      font: inherit;
+    }
+    .reaction {
+      width: 100%;
+      min-height: 180px;
+      margin-bottom: 14px;
+      border-radius: 14px;
+      background: var(--green-soft);
+      color: var(--text);
+      font-size: 18px;
+      line-height: 1.6;
+    }
+    body.night .reaction { color: var(--text); }
+    .reaction.ready { background: var(--green); color: #fff; }
+    body.night .reaction.ready { color: #102018; }
     .actions {
       display: flex;
       flex-wrap: wrap;
@@ -156,7 +217,7 @@
     }
     @media (max-width: 720px) {
       main { padding-top: 34px; }
-      .grid, .items { grid-template-columns: 1fr; }
+      .grid, .items, .games { grid-template-columns: 1fr; }
       .card { min-height: auto; }
     }
   </style>
@@ -228,6 +289,40 @@
       </div>
     </section>
 
+    <section class="section" aria-labelledby="games-title">
+      <div class="section-head">
+        <h2 id="games-title">小游戏角</h2>
+        <span>直接在页面里玩</span>
+      </div>
+      <div class="games">
+        <article class="game">
+          <h3>⭐ 点星星</h3>
+          <p>20 秒里星星会到处跑，点中一颗得 1 分，看你能点几颗。</p>
+          <div class="play-area" id="starArea" aria-label="点星星游戏区域"></div>
+          <button id="starStart" type="button">开始点星星</button>
+          <p class="score" id="starScore">还没开始</p>
+        </article>
+
+        <article class="game">
+          <h3>🔢 猜数字</h3>
+          <p>我想了一个 1 到 100 的数字，你来猜，我会告诉你大了还是小了。</p>
+          <div class="guess-row">
+            <input id="guessInput" type="number" min="1" max="100" inputmode="numeric" placeholder="输入 1-100" aria-label="猜一个 1 到 100 的数字">
+            <button id="guessButton" type="button">猜</button>
+          </div>
+          <button id="guessReset" type="button">换一个数字</button>
+          <p class="score" id="guessScore">猜猜看吧</p>
+        </article>
+
+        <article class="game">
+          <h3>⚡ 反应速度</h3>
+          <p>点开始后等方块变绿，变绿的一瞬间马上点它，看看你有多快。</p>
+          <button class="reaction" id="reactionButton" type="button">点这里开始</button>
+          <p class="score" id="reactionScore">还没测过</p>
+        </article>
+      </div>
+    </section>
+
     <div class="actions">
       <button id="lampButton" type="button">点一下台灯</button>
       <span class="status" id="lampStatus">台灯亮着，小角落开门营业中。</span>
@@ -247,6 +342,129 @@
       status.textContent = night
         ? '台灯调暗了，夜里的小角落也很安静。'
         : '台灯亮着，小角落开门营业中。';
+    });
+
+    // 点星星
+    const starArea = document.getElementById('starArea');
+    const starStart = document.getElementById('starStart');
+    const starScore = document.getElementById('starScore');
+    let starPoints = 0;
+    let starTimer = null;
+    let starDeadline = 0;
+
+    function moveStar(star) {
+      const maxX = Math.max(0, starArea.clientWidth - 52);
+      const maxY = Math.max(0, starArea.clientHeight - 52);
+      star.style.left = Math.random() * maxX + 'px';
+      star.style.top = Math.random() * maxY + 'px';
+    }
+
+    function endStarGame() {
+      clearInterval(starTimer);
+      starTimer = null;
+      starArea.innerHTML = '';
+      starStart.disabled = false;
+      starStart.textContent = '再来一局';
+      starScore.textContent = '时间到！你点了 ' + starPoints + ' 颗星星 ⭐';
+    }
+
+    starStart.addEventListener('click', () => {
+      starPoints = 0;
+      starDeadline = Date.now() + 20000;
+      starStart.disabled = true;
+      starArea.innerHTML = '';
+      const star = document.createElement('button');
+      star.type = 'button';
+      star.className = 'star';
+      star.textContent = '★';
+      star.setAttribute('aria-label', '点这颗星星');
+      star.addEventListener('click', () => {
+        if (!starTimer) return;
+        starPoints += 1;
+        moveStar(star);
+      });
+      starArea.appendChild(star);
+      moveStar(star);
+      const tick = () => {
+        const left = Math.max(0, Math.ceil((starDeadline - Date.now()) / 1000));
+        starScore.textContent = '已点 ' + starPoints + ' 颗 · 还剩 ' + left + ' 秒';
+        if (left <= 0) endStarGame();
+      };
+      tick();
+      starTimer = setInterval(tick, 200);
+    });
+
+    // 猜数字
+    const guessInput = document.getElementById('guessInput');
+    const guessButton = document.getElementById('guessButton');
+    const guessReset = document.getElementById('guessReset');
+    const guessScore = document.getElementById('guessScore');
+    let guessTarget = 1 + Math.floor(Math.random() * 100);
+    let guessTries = 0;
+
+    function resetGuess(message) {
+      guessTarget = 1 + Math.floor(Math.random() * 100);
+      guessTries = 0;
+      guessInput.value = '';
+      guessScore.textContent = message;
+    }
+
+    function submitGuess() {
+      const value = Number(guessInput.value);
+      if (!Number.isInteger(value) || value < 1 || value > 100) {
+        guessScore.textContent = '先输入一个 1 到 100 的整数哦';
+        return;
+      }
+      guessTries += 1;
+      if (value === guessTarget) {
+        guessScore.textContent = '猜中了！就是 ' + guessTarget + '，你用了 ' + guessTries + ' 次 🎉 点“换一个数字”再来一局';
+      } else if (value < guessTarget) {
+        guessScore.textContent = value + ' 小了，再大一点 · 已猜 ' + guessTries + ' 次';
+      } else {
+        guessScore.textContent = value + ' 大了，再小一点 · 已猜 ' + guessTries + ' 次';
+      }
+      guessInput.select();
+    }
+
+    guessButton.addEventListener('click', submitGuess);
+    guessInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') submitGuess();
+    });
+    guessReset.addEventListener('click', () => resetGuess('换好了，猜猜看吧'));
+
+    // 反应速度
+    const reactionButton = document.getElementById('reactionButton');
+    const reactionScore = document.getElementById('reactionScore');
+    let reactionState = 'idle';
+    let reactionTimeout = null;
+    let reactionStart = 0;
+    let reactionBest = null;
+
+    reactionButton.addEventListener('click', () => {
+      if (reactionState === 'idle' || reactionState === 'done') {
+        reactionState = 'waiting';
+        reactionButton.classList.remove('ready');
+        reactionButton.textContent = '等它变绿……';
+        reactionScore.textContent = '别急，变绿了再点';
+        reactionTimeout = setTimeout(() => {
+          reactionState = 'ready';
+          reactionStart = performance.now();
+          reactionButton.classList.add('ready');
+          reactionButton.textContent = '点！';
+        }, 1200 + Math.random() * 2800);
+      } else if (reactionState === 'waiting') {
+        clearTimeout(reactionTimeout);
+        reactionState = 'idle';
+        reactionButton.textContent = '太早啦，点这里重新开始';
+        reactionScore.textContent = '还没变绿就点了，再试一次';
+      } else if (reactionState === 'ready') {
+        const ms = Math.round(performance.now() - reactionStart);
+        reactionState = 'done';
+        reactionButton.classList.remove('ready');
+        reactionButton.textContent = '再测一次';
+        if (reactionBest === null || ms < reactionBest) reactionBest = ms;
+        reactionScore.textContent = '你的反应是 ' + ms + ' 毫秒 ⚡ 最好成绩 ' + reactionBest + ' 毫秒';
+      }
     });
   </script>
 </body>
