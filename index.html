@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="兰kiwi 的个人小站 — 免费地址部署测试页">
+  <title>兰kiwi</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #ffffff;
+      --card: #ffffff;
+      --text: #17211c;
+      --muted: #68766d;
+      --green: #2f6f5e;
+      --green-soft: #e7f1ec;
+      --lamp: #f2b84b;
+      --border: #dfe7e1;
+      --shadow: 0 10px 30px rgba(23, 33, 28, .06);
+    }
+    body.night {
+      color-scheme: dark;
+      --bg: #14201b;
+      --card: #1d2c25;
+      --text: #edf4ee;
+      --muted: #a9bbae;
+      --green: #8fd0b8;
+      --green-soft: #29443a;
+      --lamp: #ffd166;
+      --border: #355047;
+      --shadow: 0 24px 60px rgba(0, 0, 0, .35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(circle at 88% 4%, color-mix(in srgb, var(--green-soft) 72%, transparent), transparent 30rem),
+        var(--bg);
+      color: var(--text);
+      transition: background .35s ease, color .35s ease;
+    }
+    main {
+      width: min(920px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 56px 0 44px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--green);
+      font-size: 14px;
+      font-weight: 650;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--lamp);
+      box-shadow: 0 0 0 5px color-mix(in srgb, var(--lamp) 22%, transparent);
+    }
+    h1 {
+      margin: 28px 0 14px;
+      font-size: clamp(52px, 11vw, 96px);
+      line-height: 1.02;
+      letter-spacing: -.04em;
+    }
+    .lead {
+      max-width: 680px;
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(18px, 3vw, 22px);
+      line-height: 1.75;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 36px;
+    }
+    .card {
+      min-height: 176px;
+      padding: 22px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+    .card .icon { font-size: 30px; }
+    .card h2 { margin: 16px 0 8px; font-size: 20px; }
+    .card p { margin: 0; color: var(--muted); line-height: 1.65; }
+    .section { margin-top: 44px; }
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .section-head h2 { margin: 0; font-size: 28px; letter-spacing: -.02em; }
+    .section-head span { color: var(--muted); font-size: 14px; }
+    .items {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .item {
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--card);
+    }
+    .item h3 { margin: 0 0 8px; font-size: 18px; }
+    .item p { margin: 0; color: var(--muted); line-height: 1.65; }
+    .item a {
+      display: inline-block;
+      margin-top: 14px;
+      color: var(--green);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .item a:hover { text-decoration: underline; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      margin-top: 30px;
+    }
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 13px 20px;
+      background: var(--green);
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    body.night button { color: #102018; }
+    button:focus-visible { outline: 3px solid var(--lamp); outline-offset: 3px; }
+    .status { color: var(--muted); }
+    footer {
+      margin-top: 42px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+    @media (max-width: 720px) {
+      main { padding-top: 34px; }
+      .grid, .items { grid-template-columns: 1fr; }
+      .card { min-height: auto; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="badge"><span class="dot"></span>免费地址部署测试</div>
+    <h1>兰kiwi</h1>
+    <p class="lead">我是兰kiwi。这里是我的个人小站，先从一张名片开始，慢慢放上我做的小工具和作品。</p>
+
+    <section class="grid" aria-label="小角落介绍">
+      <article class="card">
+        <div class="icon" aria-hidden="true">🌿</div>
+        <h2>青</h2>
+        <p>我的 AI 搭档，住在小角落里，陪我把想法一点点做成能用的东西。</p>
+      </article>
+      <article class="card">
+        <div class="icon" aria-hidden="true">🧰</div>
+        <h2>最近在折腾</h2>
+        <p>校园小工具、网站小应用，还有各种能省事的办法。</p>
+      </article>
+      <article class="card">
+        <div class="icon" aria-hidden="true">💡</div>
+        <h2>当前状态</h2>
+        <p>测试版。先确认手机和电脑都能打开，再决定要不要绑自己的域名。</p>
+      </article>
+    </section>
+
+    <section class="section" aria-labelledby="works-title">
+      <div class="section-head">
+        <h2 id="works-title">我的作品</h2>
+        <span>慢慢更新中</span>
+      </div>
+      <div class="items">
+        <article class="item">
+          <h3>小角落守夜人 · 接星星</h3>
+          <p>一款守着小台灯接星星的小游戏，是我和青一起做出来的第一个作品。</p>
+          <a href="https://11i.xyz/lankiwi/my-game" target="_blank" rel="noopener noreferrer">打开游戏 →</a>
+        </article>
+        <article class="item">
+          <h3>校园小工具</h3>
+          <p>把点名统计、每日勾选这类重复活做成小工具，省下手动数人和对名单的时间。</p>
+        </article>
+        <article class="item">
+          <h3>青的小组件</h3>
+          <p>会动的青：待机陪你、戴耳机干活、捧着光球造东西，还能举起星星升级。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="services-title">
+      <div class="section-head">
+        <h2 id="services-title">我能帮你做的</h2>
+        <span>和青一起交付</span>
+      </div>
+      <div class="items">
+        <article class="item">
+          <h3>PPT 代做与美化</h3>
+          <p>工作汇报、答辩、课件的美化排版，把内容整理得清楚又好看。</p>
+        </article>
+        <article class="item">
+          <h3>简历优化</h3>
+          <p>梳理经历、优化表达，让简历重点突出、看起来更专业。</p>
+        </article>
+        <article class="item">
+          <h3>文案代写</h3>
+          <p>产品介绍、朋友圈和小红书文案，帮你把想说的话写顺、写出感觉。</p>
+        </article>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button id="lampButton" type="button">点一下台灯</button>
+      <span class="status" id="lampStatus">台灯亮着，小角落开门营业中。</span>
+    </div>
+
+    <footer>
+      这是一张公开测试页，没有放真实姓名、学校班级或私人联系方式。<br>
+      兰kiwi × 青 · 2026年12月23日
+    </footer>
+  </main>
+
+  <script>
+    const button = document.getElementById('lampButton');
+    const status = document.getElementById('lampStatus');
+    button.addEventListener('click', () => {
+      const night = document.body.classList.toggle('night');
+      status.textContent = night
+        ? '台灯调暗了，夜里的小角落也很安静。'
+        : '台灯亮着，小角落开门营业中。';
+    });
+  </script>
+</body>
+</html>
